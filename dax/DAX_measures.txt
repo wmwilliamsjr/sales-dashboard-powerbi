@@ -1,0 +1,120 @@
+/* =============================================================
+   Sales Performance Dashboard — DAX Measures Library
+   Project 2: Power BI Sales Performance Dashboard
+
+   HOW TO USE
+   1) In Power BI Desktop, create a measures table:
+        Modeling tab > New Table:   _Measures = {BLANK()}
+      (or just add measures onto the fact_sales table).
+   2) Modeling > New Measure, then paste each block below one at a time.
+   3) Create the Date table first (bottom of this file) and mark it as a
+      Date table, then build the relationships described in BUILD_GUIDE.md.
+   ============================================================= */
+
+
+/* ---------- 1. Core base measures ---------- */
+
+Total Sales = SUM ( fact_sales[sales_amount] )
+
+Total Cost = SUM ( fact_sales[cost_amount] )
+
+Total Profit = SUM ( fact_sales[profit_amount] )
+
+Total Quantity = SUM ( fact_sales[quantity] )
+
+Order Count = DISTINCTCOUNT ( fact_sales[sale_id] )
+
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales] )          /* format as %  */
+
+Avg Order Value =
+DIVIDE ( [Total Sales], [Order Count] )
+
+
+/* ---------- 2. Time intelligence (need a marked Date table) ---------- */
+
+Sales PY =                                        /* prior year */
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+Sales YoY =
+[Total Sales] - [Sales PY]
+
+Sales YoY % =
+DIVIDE ( [Sales YoY], [Sales PY] )                /* format as %  */
+
+Sales YTD =
+TOTALYTD ( [Total Sales], 'Date'[Date] )
+
+Sales MTD =
+TOTALMTD ( [Total Sales], 'Date'[Date] )
+
+Sales 3M Moving Avg =
+AVERAGEX (
+    DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH ),
+    [Total Sales]
+)
+
+Running Total Sales =
+CALCULATE (
+    [Total Sales],
+    FILTER (
+        ALLSELECTED ( 'Date'[Date] ),
+        'Date'[Date] <= MAX ( 'Date'[Date] )
+    )
+)
+
+
+/* ---------- 3. Target / quota analysis ---------- */
+/* annual_target lives on dim_salesperson; convert to the period in context */
+
+Annual Target = SUM ( dim_salesperson[annual_target] )
+
+Target (Period) =                                 /* prorate annual target to days in filter */
+VAR DaysInContext = COUNTROWS ( VALUES ( 'Date'[Date] ) )
+RETURN DIVIDE ( [Annual Target], 365 ) * DaysInContext
+
+Target Achievement % =
+DIVIDE ( [Total Sales], [Target (Period)] )       /* format as %  */
+
+Sales vs Target =
+[Total Sales] - [Target (Period)]
+
+
+/* ---------- 4. Ranking & contribution ---------- */
+
+Product Rank =
+RANKX ( ALLSELECTED ( dim_product[product_name] ), [Total Sales],, DESC )
+
+% of Total Sales =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( fact_sales ) )
+)
+
+
+/* ---------- 5. KPI helper (for conditional formatting / cards) ---------- */
+
+Sales Trend Indicator =
+SWITCH (
+    TRUE (),
+    [Sales YoY %] > 0.05,  "▲ Strong",
+    [Sales YoY %] >= 0,    "► Stable",
+    "▼ Declining"
+)
+
+
+/* =============================================================
+   DATE TABLE  (create via Modeling > New Table, then mark as Date table)
+   ============================================================= */
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2025, 12, 31 ) ),
+    "Year",        YEAR ( [Date] ),
+    "Month No",    MONTH ( [Date] ),
+    "Month",       FORMAT ( [Date], "MMM" ),
+    "Year-Month",  FORMAT ( [Date], "YYYY-MM" ),
+    "Quarter",     "Q" & FORMAT ( [Date], "Q" ),
+    "Year Quarter",FORMAT ( [Date], "YYYY" ) & " Q" & FORMAT ( [Date], "Q" ),
+    "Weekday",     FORMAT ( [Date], "ddd" ),
+    "Weekday No",  WEEKDAY ( [Date], 2 )
+)
