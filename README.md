@@ -54,7 +54,4 @@ sales-dashboard-powerbi/
 - Next: row-level security by region, or a drill-through page per salesperson.
 
 ## About Me
-Pharmacy data professional with 10+ years in 340B-covered hospitals and a Federally Qualified
-Health Center, now pursuing a B.S. in Data Analytics at SNHU and Google Advanced Data Analytics
-certified. I build end-to-end analytics projects in SQL, Python, Power BI, and BigQuery, and I'm
-open to Data Analyst and Pharmacy Data Analyst roles in managed care.
+Certified Pharmacy Technician (CPhT) with 10+ years in pharmacy: oncology compounding, drug ordering and inventory at Florida Cancer Specialists, and earlier roles in 340B-covered hospitals and a Federally Qualified Health Center, including drug shortage forecasting at Tallahassee Memorial HealthCare. Pursuing a B.S. in Data Analytics at SNHU; Google Advanced Data Analytics certified. Open to data analyst roles in healthcare, managed care and pharmacy benefits.
