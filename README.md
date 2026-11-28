@@ -39,6 +39,12 @@ and target-vs-actual logic.
   rep-vs-quota combo chart, and a product detail table — all cross-filtered by a Year slicer.
 - **Data:** seeded, reproducible synthetic dataset — see `python/generate_data.py`.
 
+## How to Open It
+
+- **No install needed:** view the [PDF export](dashboard/SalesPerformance.pdf) in your browser.
+- **Interactive:** open `dashboard/SalesPerformance.pbix` in Power BI Desktop (free from Microsoft, Windows only) and use the Year slicer to cross-filter every visual.
+- **Rebuild the data:** `cd python` then `python generate_data.py` (standard library only, no packages needed) writes the 4 tables to `data/`.
+
 ## Repository Structure
 ```
 sales-dashboard-powerbi/
@@ -46,6 +52,7 @@ sales-dashboard-powerbi/
 ├── python/      # data generator
 ├── dax/         # DAX measures library
 ├── dashboard/   # .pbix file + exported PDF
+├── LICENSE
 └── screenshots/ # dashboard images
 ```
 
